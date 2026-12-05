@@ -6,16 +6,38 @@
 
 ## 安装
 
-可以将[安装包](packages/pve-netlimit_0.1.0_all.deb)传到 PVE，也可以在 PVE Shell 中下载。
+### PVE Shell 下载
+
+以 root 登录 PVE Shell。下载成功且 SHA-256 校验通过后才执行安装。
 
 ```sh
-curl -fLO https://raw.githubusercontent.com/xuwenju2019-ui/pve-netlimit/main/packages/pve-netlimit_0.1.0_all.deb
+cd /root &&
+curl -fL --connect-timeout 15 --max-time 90 -o pve-netlimit_0.1.0_all.deb https://raw.githubusercontent.com/xuwenju2019-ui/pve-netlimit/fcd04ca1e48ad7671307fb2b48087873c477f4d9/packages/pve-netlimit_0.1.0_all.deb &&
+printf '%s\n' '2de7b0045c53af8fb3d69f13367582f47b78fd6add3b6ea027674fb6a1a70b3d  pve-netlimit_0.1.0_all.deb' | sha256sum -c - &&
+apt install ./pve-netlimit_0.1.0_all.deb
 ```
 
-下载后以 root 执行。将示例地址替换为节点实际使用的内网管理 IPv4。
+### 用局域网传输安装包
+
+如果 PVE 无法连接 GitHub 下载域名，在 Windows 电脑用浏览器打开[安装包](packages/pve-netlimit_0.1.0_all.deb)，点击 Download raw file。以下示例假设文件保存在 Windows「下载」文件夹，PVE 已启用 SSH。将 `192.168.1.10` 替换为 PVE 节点的内网管理 IPv4。
+
+```powershell
+scp "$env:USERPROFILE\Downloads\pve-netlimit_0.1.0_all.deb" root@192.168.1.10:/root/
+```
+
+回到 PVE Shell 执行。
 
 ```sh
+cd /root &&
+printf '%s\n' '2de7b0045c53af8fb3d69f13367582f47b78fd6add3b6ea027674fb6a1a70b3d  pve-netlimit_0.1.0_all.deb' | sha256sum -c - &&
 apt install ./pve-netlimit_0.1.0_all.deb
+```
+
+### 启用管理页和顶栏按钮
+
+安装完成后，将示例地址替换为节点实际使用的内网管理 IPv4。
+
+```sh
 pve-netlimit setup 192.168.1.10
 pve-netlimit password
 pve-netlimit toolbar enable
