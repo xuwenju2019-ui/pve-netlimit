@@ -3,16 +3,27 @@ import gzip
 import io
 import sys
 import tarfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 BASE = Path(__file__).resolve().parent
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 
 def gzipped_tar(files):
     stream = io.BytesIO()
     with tarfile.open(mode="w", fileobj=stream, format=tarfile.USTAR_FORMAT) as archive:
+        directories = set()
         for source, path, permissions in files:
+            # dpkg creates directories from archive entries in unpack order.
+            for parent in reversed(PurePosixPath(path).parents):
+                if parent in directories:
+                    continue
+                directory = tarfile.TarInfo("." if parent == PurePosixPath(".") else "./" + parent.as_posix())
+                directory.type = tarfile.DIRTYPE
+                directory.mode = 0o755
+                directory.uname = directory.gname = "root"
+                archive.addfile(directory)
+                directories.add(parent)
             data = (BASE / source).read_bytes()
             info = tarfile.TarInfo("./" + path)
             info.size = len(data)

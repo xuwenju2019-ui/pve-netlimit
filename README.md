@@ -1,4 +1,4 @@
-# PVE 网速管家 · PVE NetLimit 0.1.0
+# PVE 网速管家 · PVE NetLimit 0.1.1
 
 安装在 PVE 9.2.2 节点上的局域网管理工具。每张网卡可分别填写上传和下载上限，单位为 Mbps，留空表示不限速。策略按 VMID、网卡编号和 MAC 绑定，存储在本机。规则覆盖虚拟机网卡经过 TAP 的流量，包括同网桥互传。
 
@@ -6,31 +6,37 @@
 
 ## 安装
 
+`0.1.1` 修复了 `0.1.0` 缺少安装目录条目造成的 `dpkg` 解包失败。已遇到该错误时，直接使用新版安装包重装即可。
+
+### 从网页 Shell 安装
+
+如果 PVE 访问不到 GitHub，请在电脑上下载[网页 Shell 安装文本](packages/PVE-NetLimit-0.1.1-Shell-Install.txt)，打开后复制全文，并粘贴到 PVE 节点的 Shell。脚本会还原并校验内嵌的安装包，再调用 `apt` 安装。
+
 ### PVE Shell 下载
 
 以 root 登录 PVE Shell。下载成功且 SHA-256 校验通过后才执行安装。
 
 ```sh
 cd /root &&
-curl -fL --connect-timeout 15 --max-time 90 -o pve-netlimit_0.1.0_all.deb https://raw.githubusercontent.com/xuwenju2019-ui/pve-netlimit/fcd04ca1e48ad7671307fb2b48087873c477f4d9/packages/pve-netlimit_0.1.0_all.deb &&
-printf '%s\n' '2de7b0045c53af8fb3d69f13367582f47b78fd6add3b6ea027674fb6a1a70b3d  pve-netlimit_0.1.0_all.deb' | sha256sum -c - &&
-apt install ./pve-netlimit_0.1.0_all.deb
+curl -fL --connect-timeout 15 --max-time 90 -o pve-netlimit_0.1.1_all.deb https://raw.githubusercontent.com/xuwenju2019-ui/pve-netlimit/main/packages/pve-netlimit_0.1.1_all.deb &&
+printf '%s\n' '82a2eccb28866f37da3f0d566d1b3f73ab1769ea308887e15324754d7365b179  pve-netlimit_0.1.1_all.deb' | sha256sum -c - &&
+apt install ./pve-netlimit_0.1.1_all.deb
 ```
 
 ### 用局域网传输安装包
 
-如果 PVE 无法连接 GitHub 下载域名，在 Windows 电脑用浏览器打开[安装包](packages/pve-netlimit_0.1.0_all.deb)，点击 Download raw file。以下示例假设文件保存在 Windows「下载」文件夹，PVE 已启用 SSH。将 `192.168.1.10` 替换为 PVE 节点的内网管理 IPv4。
+如果 PVE 无法连接 GitHub 下载域名，在 Windows 电脑用浏览器打开[安装包](packages/pve-netlimit_0.1.1_all.deb)，点击 Download raw file。以下示例假设文件保存在 Windows「下载」文件夹，PVE 已启用 SSH。将 `192.168.1.10` 替换为 PVE 节点的内网管理 IPv4。
 
 ```powershell
-scp "$env:USERPROFILE\Downloads\pve-netlimit_0.1.0_all.deb" root@192.168.1.10:/root/
+scp "$env:USERPROFILE\Downloads\pve-netlimit_0.1.1_all.deb" root@192.168.1.10:/root/
 ```
 
 回到 PVE Shell 执行。
 
 ```sh
 cd /root &&
-printf '%s\n' '2de7b0045c53af8fb3d69f13367582f47b78fd6add3b6ea027674fb6a1a70b3d  pve-netlimit_0.1.0_all.deb' | sha256sum -c - &&
-apt install ./pve-netlimit_0.1.0_all.deb
+printf '%s\n' '82a2eccb28866f37da3f0d566d1b3f73ab1769ea308887e15324754d7365b179  pve-netlimit_0.1.1_all.deb' | sha256sum -c - &&
+apt install ./pve-netlimit_0.1.1_all.deb
 ```
 
 ### 启用管理页和顶栏按钮
