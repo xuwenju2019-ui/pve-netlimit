@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+if [ "$1" = remove ]; then
+    systemctl stop pve-netlimit-web.service pve-netlimit-agent.service
+    if ! /usr/bin/python3 /usr/lib/pve-netlimit/agent.py --cleanup ||
+       ! /usr/bin/python3 /usr/lib/pve-netlimit/toolbar.py disable; then
+        if [ -s /etc/pve-netlimit/bind ]; then
+            systemctl start pve-netlimit-agent.service pve-netlimit-web.service
+        fi
+        exit 1
+    fi
+    systemctl disable pve-netlimit-web.service pve-netlimit-agent.service
+fi

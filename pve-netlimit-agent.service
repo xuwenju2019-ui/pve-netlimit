@@ -1,0 +1,22 @@
+[Unit]
+Description=PVE NetLimit traffic controller
+After=pve-cluster.service
+Requires=pve-cluster.service
+
+[Service]
+Type=simple
+Group=pve-netlimit
+UMask=0077
+RuntimeDirectory=pve-netlimit
+RuntimeDirectoryMode=0750
+StateDirectory=pve-netlimit
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 /usr/lib/pve-netlimit/agent.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

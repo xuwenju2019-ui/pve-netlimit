@@ -1,0 +1,57 @@
+#!/bin/sh
+set -eu
+conf=/etc/pve-netlimit
+app=/usr/lib/pve-netlimit
+if [ "$(id -u)" -ne 0 ]; then
+    echo "请用 root 执行。" >&2
+    exit 1
+fi
+case "${1:-}" in
+    setup)
+        address=$(/usr/bin/python3 -c '
+import ipaddress, json, subprocess, sys
+ip = ipaddress.IPv4Address(sys.argv[1])
+private = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+links = json.loads(subprocess.check_output(["/usr/sbin/ip", "-j", "-4", "addr", "show"]))
+if not any(ip in ipaddress.ip_network(block) for block in private):
+    sys.exit("请选择 RFC 1918 内网地址。")
+if not any(a["local"] == str(ip) for link in links for a in link.get("addr_info", [])):
+    sys.exit("所填地址没有配置在本节点。")
+print(ip)
+' "${2:?请填写 PVE 内网 IPv4}")
+        umask 077
+        install -d -m 0700 "$conf"
+        if [ ! -s "$conf/password" ]; then
+            openssl rand -hex 24 > "$conf/password"
+        fi
+        # Replace the generated TLS pair only on explicit setup.
+        openssl req -x509 -newkey rsa:3072 -sha256 -days 365 -nodes \
+            -subj "/CN=$address" -addext "subjectAltName=IP:$address" \
+            -keyout "$conf/key.pem.new" -out "$conf/cert.pem.new" >/dev/null 2>&1
+        mv "$conf/key.pem.new" "$conf/key.pem"
+        mv "$conf/cert.pem.new" "$conf/cert.pem"
+        printf 'NETLIMIT_BIND=%s\n' "$address" > "$conf/bind"
+        systemctl enable --now pve-netlimit-agent.service pve-netlimit-web.service
+        systemctl restart pve-netlimit-web.service
+        printf '打开 https://%s:8443/  用户名 admin\n' "$address"
+        printf '查看面板密码：pve-netlimit password\n'
+        ;;
+    password)
+        cat "$conf/password"
+        ;;
+    toolbar)
+        case "${2:-}" in
+            enable)
+                address=$(sed -n 's/^NETLIMIT_BIND=//p' "$conf/bind")
+                /usr/bin/python3 "$app/toolbar.py" enable "$address"
+                echo "已添加入口，请强制刷新 PVE 页面。"
+                ;;
+            disable)
+                /usr/bin/python3 "$app/toolbar.py" disable
+                echo "入口已撤销，请强制刷新 PVE 页面。"
+                ;;
+            *) exit 2 ;;
+        esac
+        ;;
+    *) echo "用法：pve-netlimit setup <内网IPv4> | password | toolbar enable | toolbar disable"; exit 2 ;;
+esac

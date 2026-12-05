@@ -1,0 +1,9 @@
+Package: pve-netlimit
+Version: 0.1.0
+Section: admin
+Priority: optional
+Architecture: all
+Maintainer: PVE NetLimit
+Depends: python3 (>= 3.11), iproute2, openssl, adduser, pve-manager
+Description: Local per-NIC bandwidth limits for Proxmox VE QEMU guests
+ Local HTTPS panel and independent ingress and egress traffic shaping.

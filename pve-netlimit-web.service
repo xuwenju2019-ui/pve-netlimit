@@ -1,0 +1,25 @@
+[Unit]
+Description=PVE NetLimit local management panel
+Requires=pve-netlimit-agent.service
+After=network-online.target pve-netlimit-agent.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pve-netlimit
+Group=pve-netlimit
+EnvironmentFile=/etc/pve-netlimit/bind
+LoadCredential=cert.pem:/etc/pve-netlimit/cert.pem
+LoadCredential=key.pem:/etc/pve-netlimit/key.pem
+LoadCredential=password:/etc/pve-netlimit/password
+ExecStart=/usr/bin/python3 /usr/lib/pve-netlimit/web.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

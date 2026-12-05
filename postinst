@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+if [ "$1" = configure ]; then
+    if ! getent passwd pve-netlimit >/dev/null; then
+        adduser --system --group --no-create-home --home /nonexistent pve-netlimit
+    fi
+    systemctl daemon-reload
+    if [ -s /etc/pve-netlimit/bind ]; then
+        systemctl restart pve-netlimit-agent.service pve-netlimit-web.service
+    fi
+fi

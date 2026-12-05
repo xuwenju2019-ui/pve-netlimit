@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PVE 网速管家</title>
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/panel.js" defer></script>
+</head>
+<body>
+  <header><span class="mark" aria-hidden="true">↕</span><strong>PVE 网速管家</strong></header>
+  <main>
+    <section class="heading">
+      <div><h1>虚拟网卡限速</h1><p>从虚拟机视角设置上传和下载上限。留空表示不限速。</p></div>
+      <button id="refresh" class="neutral" type="button">刷新网卡</button>
+    </section>
+    <p id="notice" role="status"></p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">虚拟机</th><th scope="col">网卡 / 网桥</th><th scope="col"><span class="direction">↑</span> 上传</th><th scope="col"><span class="direction">↓</span> 下载</th><th scope="col">规则状态</th><th scope="col">操作</th></tr></thead>
+        <tbody id="nics"></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
